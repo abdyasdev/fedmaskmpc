@@ -6,12 +6,12 @@ framework: [Flower]
 
 # Secure aggregation with Flower (SecAgg+ + Semi2k MPC using HAR Dataset)
 
-This repository provides a detailed example of using **Flower's SecAgg+ protocol** integrated with the **Semi2k MPC** protocol to enhance privacy guarantees during federated learning using the **HAR (Human Activity Recognition)** dataset. It reflects the current state of an advanced FL system based on our research and implementation.
+This repository provides a detailed example of using **Flower's SecAgg+ protocol** integrated with the **Semi2k MPC** protocol in federated learning, using the **HAR (Human Activity Recognition)** dataset. The privacy comes from SecAgg+; the MPC step does not add to it (see Key Features). It reflects the current state of an advanced FL system based on our research and implementation.
 
 The following steps describe how to use Flower's built-in Secure Aggregation components. This documentation shows how to apply `SecAgg+` to the same federated learning workload as in the [quickstart-pytorch](https://github.com/adap/flower/tree/main/examples/quickstart-pytorch) example. The `ServerApp` uses the [`SecAggPlusWorkflow`](https://flower.ai/docs/framework/ref-api/flwr.server.workflow.SecAggPlusWorkflow.html#secaggplusworkflow) while `ClientApp` uses the [`secaggplus_mod`](https://flower.ai/docs/framework/ref-api/flwr.client.mod.secaggplus_mod.html#flwr.client.mod.secaggplus_mod). To introduce the various steps involved in `SecAgg+`, this example introduces as a sub-class of `SecAggPlusWorkflow` the `SecAggPlusWorkflowWithLogs`. It is enabled by default, but you can disable it (see later in this readme).
 
 ## Project Motivation and Scope
-This project demonstrates how to improve data privacy in federated learning by integrating Flower's SecAgg+ protocol with Semi2k MPC while using the HAR dataset. The goal is to protect individual client updates and securely handle client dropouts during training. If some clients drop out, we pad their missing gradients with zeros and then scale the aggregate update to adjust for the missing data, ensuring the global model remains accurate.
+This project demonstrates how to connect Flower's SecAgg+ protocol with Semi2k MPC while using the HAR dataset. The goal is to protect individual client updates and securely handle client dropouts during training. If some clients drop out, we pad their missing gradients with zeros and then scale the aggregate update to adjust for the missing data, ensuring the global model remains accurate.
 
 ## Practical Notes
 - *Dropouts and Scaling*: When fewer clients contribute than expected, the missing gradients are replaced with zeros. Since averaging with zeros dilutes the update, we scale the aggregate by the ratio of expected to active clients. This adjustment prevents training accuracy from stagnating due to dropouts.
@@ -26,7 +26,7 @@ This project demonstrates how to improve data privacy in federated learning by i
 
 - *Dropout Tolerance*: If a client drops out, its missing mask is reconstructed from other clients’ secret shares (provided the number of shares meets or exceeds the threshold). This allows secure, uninterrupted aggregation even when not all clients participate.
 
-- *Secure MPC Aggregation (Semi2k)*: After unmasking, Semi2k MPC securely aggregates the model updates. This extra layer ensures that the computation of the global model is performed without exposing any intermediate values, reinforcing the privacy guarantees.
+- *Secure MPC Aggregation (Semi2k)*: After unmasking, Semi2k MPC averages the model updates. The server can already read the average at this point, so this step does not make it more private. MPC would need to run on its own, without SecAgg+ in front of it, to protect the updates itself.
 
 ---
 
